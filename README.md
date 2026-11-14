@@ -1,19 +1,20 @@
 # Neural Signatures of Alzheimer's Disease Genetic Risk
 
-> Predicting APOE ε4 and PICALM carrier status from resting-state EEG and fMRI in cognitively healthy middle-aged adults, to explore pre-symptomatic neural mechanisms underlying Alzheimers Disease risk.
+> Predicting APOE ε4 and PICALM carrier status from resting-state EEG and fMRI in cognitively healthy middle-aged adults, to explore pre-symptomatic neural mechanisms underlying Alzheimer's disease risk.
 ---
 
 ## Project Status
 
-**In progress** — currently: data exploration (`01_data_exploration.ipynb`)
+**In progress** — current focus: resting-state EEG preprocessing, feature extraction, and first-pass classification.
 
 | Notebook | Status |
 |---|---|
-| 01 — Data Exploration | In progress |
-| 02 — Preprocessing | Pending |
-| 03 — Feature Extraction | Pending |
-| 04 — Classification | Pending |
-| 05 — Interpretability & Discussion | Pending |
+| 01 — Data Exploration | Drafted |
+| 02 — Preprocessing Development | Drafted |
+| 03 — Batch Preprocessing | Drafted |
+| 04 — Feature Extraction | Drafted |
+| 05 — Batch Feature Extraction | Drafted |
+| 06 — Modelling | Drafted |
 
 ---
 
@@ -113,7 +114,7 @@ jupyter notebook notebooks/
 | `numpy` / `scipy` | Numerical computing, signal processing |
 | `matplotlib` / `seaborn` | Visualisation |
 
-Full dependency list in `environment.yml`.
+Full dependency list in `requirements.txt`.
 
 ---
 
