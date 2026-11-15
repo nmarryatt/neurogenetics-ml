@@ -18,3 +18,4 @@ specparam
 antropy
 pycrostates
 xgboost
+statsmodels

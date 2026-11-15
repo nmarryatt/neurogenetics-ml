@@ -14,7 +14,7 @@
 | [01 — Cohort overview](notebooks/primary_analysis/01_Cohort_Overview.ipynb) | Metadata, genotype groups and example recordings |
 | [02 — EEG preprocessing](notebooks/primary_analysis/02_EEG_Preprocessing.ipynb) | Batch cleaning and QC |
 | [03 — EEG features](notebooks/primary_analysis/03_EEG_Features.ipynb) | Cohort feature preparation |
-| [04 — Primary analysis](notebooks/primary_analysis/04_Primary_Analysis.ipynb) | Nested CV, performance and final selected model |
+| [04 — Primary analysis](notebooks/primary_analysis/04_Primary_Analysis.ipynb) | Genotype associations, nested CV and final model |
 
 **Additional exploration** — optional walkthroughs:
 
@@ -130,38 +130,56 @@ Full dependency list in `requirements.txt`.
 
 ## Results
 
-Latest completed run: 78 participants, microstates excluded.
+Latest run: 78 participants — 31 no-risk, 26 APOE-only and 21 double-risk.
+The primary notebook now tests five paper-informed, eyes-closed EEG features.
 
-| Outer-CV performance | Result |
-|---|---:|
-| Balanced accuracy (primary metric) | 49.7% |
-| Accuracy | 51.3% |
-| ROC-AUC (pooled scores) | 0.503 |
+| Prediction target | Outer-CV balanced accuracy | Majority dummy | Pooled ROC-AUC |
+|---|---:|---:|---:|
+| APOE ε4 carriage (primary) | 51.3% | 50.0% | 0.492 |
+| Double-risk versus others (secondary) | 51.4% | 50.0% | 0.464 |
 
-**Final selected model:** XGBoost using eyes-open EEG, refitted on all 78
-participants with 140 input features. The performance above evaluates the
-selection procedure; the full-cohort fitted model has no independent test score.
-The current internal results are approximately chance-level.
+The earlier broad-feature APOE baseline was 49.7%. The new results remain
+approximately chance-level; the small numerical increase is not evidence of a
+reliable improvement. The secondary target answers a different question.
 
-See **Results summary: performance and final selected model** at the end of
-`notebooks/primary_analysis/04_Primary_Analysis.ipynb`. The fitted model is saved locally at
-`reports/modelling/nested_cv_without_microstates/full_cohort_model.joblib`.
+**Full-cohort selected models:** logistic regression for APOE, Random Forest for
+double-risk, each fitted on all 78 participants using five features. These fitted
+models have no independent test score; performance above assesses the selection
+procedure using held-out outer-fold predictions.
+
+See **Results summary: held-out performance and selected full-cohort models** in
+[the primary notebook](notebooks/primary_analysis/04_Primary_Analysis.ipynb).
+New artifacts are under `reports/paper_informed_v1/`, including each target's
+`full_cohort_model.joblib`. Earlier experiments remain in their original folders.
+
+### Paper-informed group comparisons
+
+The analysis rebuilds risk groups from raw genotypes and compares no-risk,
+APOE-only and double-risk participants directly, adjusting for age and sex.
+It matches selected bands, the 1–30 Hz power denominator and four-second
+windows from [Dzianok et al. (2025)](https://doi.org/10.1177/13872877251317489),
+and computes HFD per channel/window with fixed kmax=82. Windows never bridge
+rejected gaps; natural-log powers are used because the delta ratio can exceed one.
+
+Group means resemble the reported directions, but none of the five omnibus tests
+or 15 planned contrasts survived their declared FDR corrections. This is an
+approximate same-dataset reproduction: saved EEG has a 1 Hz high-pass filter,
+retained channels differ from the paper's montage, and the power transformation
+and HFD aggregation differ. Regional effects and sex interactions are not tested.
+The published group counts also differ and have not been forced to match.
 
 ### Model evaluation
 
-The primary analysis uses subject-level nested CV (5 outer / 3 inner folds) to select
-among logistic regression, Random Forest and XGBoost with eyes-open, eyes-closed
-or combined features. Selection uses inner-CV balanced accuracy; performance is
-measured from outer-held-out predictions. All 78 analysed participants enter this
-internal evaluation; the old train/test labels are not used as a fresh holdout.
-Prior exploration means these results still require independent confirmation.
+All five features enter ML regardless of their group-test p-values. Logistic
+regression, Random Forest and XGBoost are compared within three inner folds;
+five outer folds provide performance estimates. Both prediction targets are
+reported separately with dummy baselines, saved selections and subject-linked
+predictions. The APOE outer partitions match the original baseline.
 
-The notebook saves the protocol, fold assignments, candidate scores, selections
-and predictions under `reports/modelling/nested_cv_without_microstates/`. It then
-selects a candidate by CV on the full cohort and saves a fitted model for future
-use. That full-cohort fit does not supply another independent performance score.
-Use a fresh kernel and a new output directory when deliberately changing the
-protocol; incompatible existing protocol files are rejected.
+Protocol files and input/source hashes protect saved feature reuse. Use a fresh
+kernel and a new output directory when deliberately changing the experiment.
+Same-cohort paper-informed choices and prior exploration mean the results remain
+internal exploratory validation, requiring new data for independent confirmation.
 
 ### Microstate validation status
 
