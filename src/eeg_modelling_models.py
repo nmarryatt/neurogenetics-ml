@@ -77,9 +77,25 @@ def prepare_xy(
     feature_columns: list[str],
     target_col: str = "APOE_group",
     positive_label: str = "e4_carrier",
+    negative_label: str = "non_e4",
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.Series, list[str]]:
-    """Create X/y data while dropping all-missing feature columns."""
+    """Encode declared binary labels; omit missing targets, reject unknown labels.
+
+    For targets other than APOE, pass both positive_label and negative_label.
+    """
+    if positive_label == negative_label:
+        raise ValueError("Positive and negative labels must differ.")
+    if not df[target_col].dropna().isin([positive_label, negative_label]).all():
+        raise ValueError(f"Unexpected {target_col} label; declare the binary vocabulary explicitly.")
+    if not feature_columns or len(feature_columns) != len(set(feature_columns)):
+        raise ValueError("Provide nonempty, unique feature columns.")
+    if any(col in ID_COLS or col == target_col for col in feature_columns):
+        raise ValueError("Metadata and target columns cannot be predictors.")
+    if any(col not in df or not pd.api.types.is_numeric_dtype(df[col]) for col in feature_columns):
+        raise ValueError("Requested predictors must exist and be numeric.")
     modelling_df = df.loc[df[target_col].notna()].copy()
+    if modelling_df.empty:
+        raise ValueError("No participants have known target labels.")
     y = (modelling_df[target_col] == positive_label).astype(int)
     x_cols = [
         col

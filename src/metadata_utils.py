@@ -27,7 +27,23 @@ def clean_genotype_strings(df: pd.DataFrame) -> pd.DataFrame:
     for col in ("APOE_haplotype", "PICALM_rs3851179", "APOE_rs429358", "APOE_rs7412"):
         if col in out.columns:
             out[col] = out[col].astype("string").str.strip()
+    for column, allowed in (("APOE_haplotype", {"e2", "e3", "e4"}),
+                            ("PICALM_rs3851179", {"A", "G"})):
+        if column in out:
+            out[column] = out[column].map(
+                lambda value: _validated_genotype(value, allowed, column)
+            ).astype("string")
     return out
+
+
+def _validated_genotype(value, allowed: set[str], column: str):
+    """Preserve absent values; reject malformed or unknown diploid alleles."""
+    if pd.isna(value) or not str(value).strip():
+        return pd.NA
+    alleles = [allele.strip() for allele in str(value).split("/")]
+    if len(alleles) != 2 or not set(alleles) <= allowed:
+        raise ValueError(f"Invalid {column} genotype {value!r}; expected two alleles from {sorted(allowed)}.")
+    return "/".join(alleles)
 
 
 def add_label_columns(df: pd.DataFrame) -> pd.DataFrame:
@@ -63,10 +79,14 @@ def add_label_columns(df: pd.DataFrame) -> pd.DataFrame:
 
 def allele_dosage(genotype: str | pd.NA, allele: str):
     """Return 0/1/2 dosage for a requested allele in slash-delimited genotypes."""
-    if pd.isna(genotype):
-        return pd.NA
-    a1, a2 = str(genotype).strip().split("/")
-    return int(a1 == allele) + int(a2 == allele)
+    if allele in {"e2", "e3", "e4"}:
+        allowed = {"e2", "e3", "e4"}
+    elif allele in {"A", "G"}:
+        allowed = {"A", "G"}
+    else:
+        raise ValueError(f"Unsupported risk allele: {allele!r}")
+    value = _validated_genotype(genotype, allowed, "allele dosage")
+    return pd.NA if pd.isna(value) else value.split("/").count(allele)
 
 
 def add_risk_dosage_columns(df: pd.DataFrame) -> pd.DataFrame:
@@ -75,7 +95,7 @@ def add_risk_dosage_columns(df: pd.DataFrame) -> pd.DataFrame:
 
     if "APOE_haplotype" in out.columns:
         out["APOE_risk_dosage"] = out["APOE_haplotype"].apply(
-            lambda x: str(x).split("/").count("e4") if pd.notna(x) else pd.NA
+            lambda x: allele_dosage(x, "e4")
         )
 
     if "PICALM_rs3851179" in out.columns:
@@ -83,6 +103,9 @@ def add_risk_dosage_columns(df: pd.DataFrame) -> pd.DataFrame:
             lambda x: allele_dosage(x, "G")
         )
 
+    for column in ("APOE_risk_dosage", "PICALM_risk_dosage"):
+        if column in out:
+            out[column] = out[column].astype("Int64")
     return out
 
 
@@ -92,11 +115,11 @@ def add_genotype_group_columns(df: pd.DataFrame) -> pd.DataFrame:
 
     if "APOE_haplotype" in out.columns:
         out["APOE_group"] = out["APOE_haplotype"].apply(
-            lambda x: "e4_carrier" if pd.notna(x) and "e4" in str(x) else "non_e4"
+            lambda x: pd.NA if pd.isna(x) else ("e4_carrier" if "e4" in x.split("/") else "non_e4")
         )
 
     if "PICALM_rs3851179" in out.columns:
-        out["PICALM_group"] = out["PICALM_rs3851179"].replace(
+        out["PICALM_group"] = out["PICALM_rs3851179"].map(
             {"A/A": "AA_AG", "A/G": "AA_AG", "G/A": "AA_AG", "G/G": "GG"}
         )
 

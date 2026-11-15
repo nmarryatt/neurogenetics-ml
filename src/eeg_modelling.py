@@ -1,7 +1,7 @@
 """Compatibility imports for EEG modelling utilities."""
 
 from src.eeg_modelling_constants import BASE_METADATA_COLS, ID_COLS
-from src.eeg_modelling_data import dataset_summary, make_subject_level_datasets
+from src.eeg_modelling_data import dataset_summary, make_subject_level_datasets, validate_subject_feature_table
 from src.eeg_modelling_nested import evaluate_nested_cv, fit_full_cohort_model
 from src.eeg_modelling_interpretation import (
     evaluate_random_forest_feature_combo,
@@ -26,6 +26,7 @@ __all__ = [
     "BASE_METADATA_COLS",
     "ID_COLS",
     "dataset_summary",
+    "validate_subject_feature_table",
     "evaluate_cv_and_test",
     "evaluate_nested_cv",
     "fit_full_cohort_model",
