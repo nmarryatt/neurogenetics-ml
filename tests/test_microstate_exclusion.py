@@ -32,6 +32,7 @@ def feature_table():
                 split='train' if subject < 6 else 'test',
                 cv_fold=subject // 2 + 1 if subject < 6 else np.nan,
                 APOE_group='e4_carrier' if subject % 2 else 'non_e4',
+                PICALM_group='AA_AG',
                 power_alpha=float(subject), graph_strength=float(subject + 1),
                 microstate_A_coverage=float(subject % 2),
             )
