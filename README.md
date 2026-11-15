@@ -149,7 +149,7 @@ procedure using held-out outer-fold predictions.
 
 See **Results summary: held-out performance and selected full-cohort models** in
 [the primary notebook](notebooks/primary_analysis/04_Primary_Analysis.ipynb).
-New artifacts are under `reports/paper_informed_v1/`, including each target's
+New artifacts are under `reports/paper_informed_v2_validated/`, including each target's
 `full_cohort_model.joblib`. Earlier experiments remain in their original folders.
 
 ### Paper-informed group comparisons
