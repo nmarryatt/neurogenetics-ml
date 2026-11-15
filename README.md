@@ -122,6 +122,20 @@ Full dependency list in `requirements.txt`.
 
 *To be updated as analysis progresses.*
 
+### Microstate validation status
+
+Notebook 06 excludes microstate features from primary comparisons because their
+templates were learned before cross-validation. Existing analyses remain available
+via `RUN_EXPLORATORY_MICROSTATES=True` for exploration only. Including microstates
+in primary comparisons requires learning templates separately within each training
+fold, without validation or test participants.
+
+Run the synthetic regression checks from the repository root:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
 ---
 
 ## References

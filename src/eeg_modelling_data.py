@@ -5,12 +5,23 @@ import pandas as pd
 from src.eeg_modelling_constants import BASE_METADATA_COLS, ID_COLS
 
 
-def make_subject_level_datasets(features_long: pd.DataFrame) -> tuple[dict[str, pd.DataFrame], dict[str, list[str]]]:
-    """Create eyes-closed, eyes-open, and combined subject-level feature tables."""
+def make_subject_level_datasets(
+    features_long: pd.DataFrame,
+    *,
+    include_precomputed_microstates: bool = False,
+) -> tuple[dict[str, pd.DataFrame], dict[str, list[str]]]:
+    """Create subject-level tables, excluding precomputed microstates by default.
+
+    Cohort-level templates learned before CV include validation participants.
+    Such features must not enter primary CV comparisons, including the combined
+    condition table. Opt in only for explicitly exploratory analyses; this flag
+    does not make precomputed microstates safe for cross-validation.
+    """
     feature_cols = [
         col
         for col in features_long.columns
         if col not in ID_COLS and pd.api.types.is_numeric_dtype(features_long[col])
+        and (include_precomputed_microstates or not col.startswith("microstate_"))
     ]
     subject_metadata = features_long[BASE_METADATA_COLS].drop_duplicates("subject_id")
 
