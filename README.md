@@ -7,14 +7,22 @@
 
 **In progress** — current focus: resting-state EEG preprocessing, feature extraction, and first-pass classification.
 
-| Notebook | Status |
+**Primary analysis** — follow these notebooks in order:
+
+| Notebook | Purpose |
 |---|---|
-| 01 — Data Exploration | Drafted |
-| 02 — Preprocessing Development | Drafted |
-| 03 — Batch Preprocessing | Drafted |
-| 04 — Feature Extraction | Drafted |
-| 05 — Batch Feature Extraction | Drafted |
-| 06 — Modelling | Drafted |
+| [01 — Cohort overview](notebooks/primary_analysis/01_Cohort_Overview.ipynb) | Metadata, genotype groups and example recordings |
+| [02 — EEG preprocessing](notebooks/primary_analysis/02_EEG_Preprocessing.ipynb) | Batch cleaning and QC |
+| [03 — EEG features](notebooks/primary_analysis/03_EEG_Features.ipynb) | Cohort feature preparation |
+| [04 — Primary analysis](notebooks/primary_analysis/04_Primary_Analysis.ipynb) | Nested CV, performance and final selected model |
+
+**Additional exploration** — optional walkthroughs:
+
+- [Exploring EEG preprocessing](notebooks/exploratory/Exploring_EEG_Preprocessing.ipynb)
+- [Exploring EEG feature extraction](notebooks/exploratory/Exploring_EEG_Features.ipynb)
+
+The exploratory notebooks explain development choices and are not required to
+run the primary analysis. Both use the same repository data directories.
 
 ---
 
@@ -95,7 +103,9 @@ aws s3 sync --no-sign-request s3://openneuro.org/ds004796 data/raw/ \
 
 ### 4. Run the notebooks
 
-Launch Jupyter and run notebooks in order (01 → 05):
+Follow `notebooks/primary_analysis/` in order (01–04). If cleaned epochs and
+features are already available, start with 04 to run the model evaluation.
+Optional walkthroughs are in `notebooks/exploratory/`.
 
 ```bash
 jupyter notebook notebooks/
@@ -120,14 +130,44 @@ Full dependency list in `requirements.txt`.
 
 ## Results
 
-*To be updated as analysis progresses.*
+Latest completed run: 78 participants, microstates excluded.
+
+| Outer-CV performance | Result |
+|---|---:|
+| Balanced accuracy (primary metric) | 49.7% |
+| Accuracy | 51.3% |
+| ROC-AUC (pooled scores) | 0.503 |
+
+**Final selected model:** XGBoost using eyes-open EEG, refitted on all 78
+participants with 140 input features. The performance above evaluates the
+selection procedure; the full-cohort fitted model has no independent test score.
+The current internal results are approximately chance-level.
+
+See **Results summary: performance and final selected model** at the end of
+`notebooks/primary_analysis/04_Primary_Analysis.ipynb`. The fitted model is saved locally at
+`reports/modelling/nested_cv_without_microstates/full_cohort_model.joblib`.
+
+### Model evaluation
+
+The primary analysis uses subject-level nested CV (5 outer / 3 inner folds) to select
+among logistic regression, Random Forest and XGBoost with eyes-open, eyes-closed
+or combined features. Selection uses inner-CV balanced accuracy; performance is
+measured from outer-held-out predictions. All 78 analysed participants enter this
+internal evaluation; the old train/test labels are not used as a fresh holdout.
+Prior exploration means these results still require independent confirmation.
+
+The notebook saves the protocol, fold assignments, candidate scores, selections
+and predictions under `reports/modelling/nested_cv_without_microstates/`. It then
+selects a candidate by CV on the full cohort and saves a fitted model for future
+use. That full-cohort fit does not supply another independent performance score.
+Use a fresh kernel and a new output directory when deliberately changing the
+protocol; incompatible existing protocol files are rejected.
 
 ### Microstate validation status
 
-Notebook 06 excludes microstate features from primary comparisons because their
-templates were learned before cross-validation. Existing analyses remain available
-via `RUN_EXPLORATORY_MICROSTATES=True` for exploration only. Including microstates
-in primary comparisons requires learning templates separately within each training
+The primary analysis excludes microstate features from primary comparisons because their
+templates were learned before cross-validation. Including microstates in primary
+comparisons requires learning templates separately within each training
 fold, without validation or test participants.
 
 Run the synthetic regression checks from the repository root:

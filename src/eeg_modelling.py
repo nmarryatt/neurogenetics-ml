@@ -2,6 +2,7 @@
 
 from src.eeg_modelling_constants import BASE_METADATA_COLS, ID_COLS
 from src.eeg_modelling_data import dataset_summary, make_subject_level_datasets
+from src.eeg_modelling_nested import evaluate_nested_cv, fit_full_cohort_model
 from src.eeg_modelling_interpretation import (
     evaluate_random_forest_feature_combo,
     evaluate_random_forest_feature_combo_with_metrics,
@@ -26,6 +27,8 @@ __all__ = [
     "ID_COLS",
     "dataset_summary",
     "evaluate_cv_and_test",
+    "evaluate_nested_cv",
+    "fit_full_cohort_model",
     "evaluate_feature_subtypes",
     "evaluate_random_forest_feature_combo",
     "evaluate_random_forest_feature_combo_with_metrics",
