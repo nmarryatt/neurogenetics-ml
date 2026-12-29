@@ -6,6 +6,7 @@ feature sets and model parameters must be frozen before inspecting results.
 """
 from __future__ import annotations
 
+import json
 import numpy as np
 import pandas as pd
 from sklearn.base import clone
@@ -105,7 +106,7 @@ def evaluate_nested_cv(
     # Validate feasibility before starting expensive fits.
     for train, _ in outer_folds:
         _folds(y.iloc[train], n_inner_splits, random_state)
-    predictions, selections, scores, assignments = [], [], [], []
+    predictions, selections, scores, assignments, feature_rankings = [], [], [], [], []
     for fold, (train, test) in enumerate(outer_folds, start=1):
         train_y = y.iloc[train]
         inner_folds = _folds(train_y, n_inner_splits, random_state)
@@ -114,6 +115,11 @@ def evaluate_nested_cv(
         scores.append(inner_scores.assign(outer_fold=fold))
         view, name = best['dataset'], best['model']
         fitted = clone(models[name]).fit(train_inputs[view], train_y)
+        selector = getattr(fitted, 'named_steps', {}).get('feature_selection')
+        if selector is not None:
+            feature_rankings.append(selector.ranking_.assign(
+                outer_fold=fold, dataset=view, model=name,
+                fitting_subject_ids=json.dumps(selector.fitting_subject_ids_)))
         X_test = inputs[view].iloc[test]
         probabilities = fitted.predict_proba(X_test)[:, list(fitted.classes_).index(1)]
         predictions.append(pd.DataFrame(dict(
@@ -142,9 +148,12 @@ def evaluate_nested_cv(
         outer_balanced_accuracy_sd=fold_metrics.balanced_accuracy.std(ddof=0),
         n_outer_splits=n_outer_splits, n_inner_splits=n_inner_splits,
     )])
-    return dict(summary=summary, fold_metrics=fold_metrics, predictions=predictions,
+    results = dict(summary=summary, fold_metrics=fold_metrics, predictions=predictions,
                 selections=pd.DataFrame(selections), inner_scores=pd.concat(scores, ignore_index=True),
                 fold_assignments=pd.DataFrame(assignments))
+    if feature_rankings:
+        results['feature_rankings'] = pd.concat(feature_rankings, ignore_index=True)
+    return results
 
 
 def fit_full_cohort_model(
