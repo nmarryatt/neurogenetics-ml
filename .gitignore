@@ -1,8 +1,7 @@
 # Data
 data/
 
-# Figures 
-figures/exploratory/
+# Generated analysis outputs
 reports/
 .matplotlib/
 pycrostates_data/

@@ -12,9 +12,9 @@ The exploratory comparison included 21 double-risk participants (APOE ε4 carrie
 
 A separate logistic regression for each feature estimated the odds of double-risk membership, adjusting for age and sex. The figure highlights five eyes-closed measures motivated by earlier work in the same cohort. For each standard deviation higher log relative delta power, the estimated odds of double-risk membership were **2.15 times as high** (95% CI 1.02–4.53). The interval was wide, and the nominal *p* of 0.043 became *q* = 0.777 after false discovery rate correction across the full 327-test screen.
 
-![Forest plot of adjusted odds ratios for five eyes-closed EEG features. The delta power estimate was above 1, and the intervals for theta, both alpha bands and fractal dimension included 1.](figures/final/eyes_closed_feature_associations.png)
+![Forest plot of adjusted odds ratios for five eyes-closed EEG features. The delta power estimate was above 1, and the intervals for theta, both alpha bands and fractal dimension included 1.](figures/final/eyes_closed_feature_associations_preview.png)
 
-[Download the vector figure (PDF)](figures/final/eyes_closed_feature_associations.pdf)
+[Full-resolution forest plot (PNG)](figures/final/eyes_closed_feature_associations.png) · [Vector figure (PDF)](figures/final/eyes_closed_feature_associations.pdf)
 
 ### How well did EEG predict group membership?
 
@@ -29,6 +29,18 @@ On the same 52 participants, nested cross-validation compared logistic regressio
 The feature-selection procedure correctly classified **11 of 21 double-risk participants and 18 of 31 reference participants**. Balanced accuracy gives each group equal weight. In separate five-feature analyses of all 78 participants, balanced accuracy was 51.3% for APOE ε4 carriage and 51.4% for double-risk status versus everyone else.
 
 **Interpretation.** Delta power is a candidate for replication. Individual prediction remained weak. The small groups and earlier exploration of this same cohort limit how confidently either result can generalise to new participants.
+
+## Exploratory figures
+
+The plots below follow one recording (sub-01) from the raw signal through preprocessing to an eyes-open versus eyes-closed comparison.
+
+| Raw resting EEG | Power spectra across preprocessing stages |
+|---|---|
+| ![Raw resting EEG traces for sub-01](figures/exploratory/sub-01_rest_raw_eeg.png) | ![Power spectral density across preprocessing stages for sub-01](figures/exploratory/sub-01_rest_psd_preprocessing_comparison.png) |
+
+![Posterior EEG power spectra during eyes-open and eyes-closed rest for sub-01](figures/exploratory/sub-01_rest_psd_posterior_open_vs_closed.png)
+
+[Browse all exploratory figures](figures/exploratory/) · [Inspect the independent component plots](figures/exploratory/ica/)
 
 ## Analysis notebooks
 
